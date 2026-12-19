@@ -53,6 +53,7 @@ class Document:
     is_skill: bool = False
     executable: bool = False
     binary: bool = False
+    kind: str = "text"
 
 
 @dataclass(frozen=True, slots=True)
