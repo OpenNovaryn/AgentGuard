@@ -1,0 +1,41 @@
+# Local environments and credentials
+.venv*/
+venv/
+.env
+.env.*
+*.pem
+*.key
+.pypirc
+.netrc
+*.pfx
+*.p12
+
+# Build and verification output
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.whl
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+*.sarif
+agentguard-report.*
+reports/
+.local/
+*.log
+
+# Editor and OS state
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
