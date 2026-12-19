@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="AgentGuard shield">
+<rect width="192" height="192" rx="30" fill="#0e1728"/>
+<path d="m96 22 60 20v46c0 39-26 68-60 85-34-17-60-46-60-85V42z" fill="#16344a" stroke="#51e2ad" stroke-width="6"/>
+<path d="m70 98 18 18 35-41" fill="none" stroke="#7bf5c6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

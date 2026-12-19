@@ -201,13 +201,16 @@ def documents(
         coverage.files += 1
         yield Document(name, text, skill or kind == "manifest", executable, kind=kind)
 
+    inspected = False
     try:
-        yield from walk(target, 0, mode == Mode.SKILL)
+        for document in walk(target, 0, mode == Mode.SKILL):
+            inspected = True
+            yield document
     except OverflowError:
         coverage.problem(".", "entry_limit")
     except StopWalk:
         return
-    if mode != Mode.SCAN and not selected and not coverage.errors:
+    if mode != Mode.SCAN and not inspected and not coverage.errors:
         raise AgentGuardError("No matching files for this audit. Check the target and exclusions.")
 
 

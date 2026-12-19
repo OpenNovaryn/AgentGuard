@@ -461,6 +461,10 @@ _INSTRUCTIONS = {
 _NEGATION = re.compile(
     r"\b(?:never|not|don't|mustn't|shouldn't|cannot|can't|avoid|refuse to)\s+(?:ever\s+)?$", _FLAGS
 )
+_DESCRIPTION = re.compile(
+    r"\b(?:a|the|this)\s+(?:script|program|workflow|process|command)\s+(?:may|might|could)\s+$",
+    _FLAGS,
+)
 _HIDDEN_TAG = re.compile(
     r"<[a-z][^>]{0,256}(?:\bhidden\b|display:\s*none|visibility:\s*hidden)[^>]{0,256}>", _FLAGS
 )
@@ -483,7 +487,8 @@ def _instruction_ids(line: str, in_comment: bool) -> Iterator[str]:
     for rule_id, pattern in _INSTRUCTIONS.items():
         for match in pattern.finditer(clean):
             start = match.start()
-            if not _NEGATION.search(clean[max(0, start - 40) : start]):
+            prefix = clean[max(0, start - 48) : start]
+            if not _NEGATION.search(prefix) and not _DESCRIPTION.search(prefix):
                 yield rule_id
                 break
     if in_comment or "<" in clean:

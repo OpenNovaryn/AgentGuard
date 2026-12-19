@@ -173,7 +173,11 @@ def read_bytes(path: Path, limit: int) -> bytes:
     fd = _open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
     with os.fdopen(fd, "rb") as handle:
         opened = os.fstat(fd)
-        if not os.path.samestat(info, opened) or not stat.S_ISREG(opened.st_mode):
+        if (
+            opened.st_nlink != 1
+            or not os.path.samestat(info, opened)
+            or not stat.S_ISREG(opened.st_mode)
+        ):
             raise OSError("File changed during open")
         data = handle.read(limit + 1)
     if len(data) > limit:

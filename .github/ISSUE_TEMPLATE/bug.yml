@@ -1,0 +1,31 @@
+name: Bug report
+description: Report unexpected CLI behavior, a false alarm, or a missed detection.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Replace credentials, private names and paths with invented examples.
+        If AgentGuard itself could expose data or compromise a system, follow the [security policy](https://github.com/OpenNovaryn/AgentGuard/security/policy) instead.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the AgentGuard version, Python version and operating system.
+      placeholder: AgentGuard 0.1.0, Python 3.13, Ubuntu
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Give a minimal synthetic input, its relative file path, relevant settings and the exact command.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened and what did you expect?
+      description: Include the exit code and relevant rule IDs. Review any output for sensitive information before posting.
+    validations:
+      required: true

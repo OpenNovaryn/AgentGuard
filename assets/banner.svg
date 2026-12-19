@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title">
+<title id="title">AgentGuard by OpenNovaryn</title>
+<rect width="1200" height="360" rx="32" fill="#0e1728"/>
+<path d="m183 72 88 30v69c0 59-39 101-88 127-49-26-88-68-88-127v-69z" fill="#16344a" stroke="#51e2ad" stroke-width="8"/>
+<path d="m145 183 26 26 52-60" fill="none" stroke="#7bf5c6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="325" y="154" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="77" font-weight="700">AgentGuard</text>
+<text x="330" y="213" fill="#7bf5c6" font-family="system-ui,sans-serif" font-size="26" letter-spacing="4">OPENNOVARYN</text>
+<text x="330" y="263" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="25">Local security checks for AI coding projects</text>
+</svg>

@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a detection rule, integration, report improvement or CLI change.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use invented examples only. Please follow our [security policy](https://github.com/OpenNovaryn/AgentGuard/security/policy) for vulnerabilities.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which task is difficult today?
+      description: Tell us about the workflow, the relevant platform and what you do now.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How should AgentGuard behave?
+      description: Describe a concrete outcome. For a rule, include a risky example and a similar safe example.
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Trade-offs and references
+      description: Mention privacy implications, likely false positives, alternatives or links to official documentation.

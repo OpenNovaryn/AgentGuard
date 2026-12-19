@@ -127,6 +127,9 @@ def _json(text: str, marks: dict[Key, int]) -> Any:
     return data
 
 
+_TOML_NAME = re.compile(r"""'(?:[^']*)'|"(?:[^"\\]++|\\.)*+"|[a-zA-Z0-9_-]+""")
+
+
 def _toml(text: str, marks: dict[Key, int]) -> dict[str, Any]:
     # tomllib validates the whole document. Locate ordinary dotted keys and tables
     # independently. Inline subfields fall back to the nearest marked parent.
@@ -140,7 +143,7 @@ def _toml(text: str, marks: dict[Key, int]) -> dict[str, Any]:
         if not section and "=" not in line:
             continue
         raw = line.lstrip("[").partition("]")[0] if section else line.partition("=")[0]
-        names = tuple(part.strip().strip("'\"") for part in raw.split("."))
+        names = tuple(part.strip("'\"") for part in _TOML_NAME.findall(raw))
         if section:
             table = names
         _record(marks, table if section else table + names, index)
