@@ -44,6 +44,13 @@ AgentGuard inspects instructions for Codex, Claude Code, Cursor, and GitHub Copi
 
 Run `agentguard init` for a sample `agentguard.toml`. `--no-config` ignores project policy, which is recommended for untrusted changes. Formats: terminal, JSON, SARIF and Markdown. In CI, run `agentguard scan . --no-config --fail-on high`: exit 0 means no finding met the threshold, 1 means a finding met it, and 2 means an incomplete scan or error. Use `--fail-on off` for report-only runs.
 
+**Existing projects:** use a reviewed baseline to fail CI only on new findings. Keep the baseline from a trusted branch or artifact, not the PR being scanned. See the [baseline guide](docs/configuration.md#reviewed-baselines).
+
+```sh
+agentguard scan . --no-config --fail-on off --save-baseline ../agentguard-baseline.json
+agentguard scan . --no-config --baseline ../agentguard-baseline.json --fail-on high
+```
+
 ## Privacy and limitations
 
 Scanning runs offline without telemetry and does not execute scanned content. Reports omit source lines and credential values. Findings are heuristic: investigate false positives, check coverage, and never interpret a clean scan or score as certification. If a scan fails, try `agentguard doctor`, check the target path and run with `--verbose`.

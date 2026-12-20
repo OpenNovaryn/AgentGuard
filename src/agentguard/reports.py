@@ -66,10 +66,23 @@ def render(result: Result, fmt: str, version: str, *, verbose: bool = False) -> 
                 "issues": [{"path": p, "reason": reason} for p, reason in coverage.issues],
             },
             "findings": [
-                {**rule_data(f.rule), "path": f.path, "line": f.line, "evidence": f.rule.evidence}
+                {
+                    **rule_data(f.rule),
+                    "path": f.path,
+                    "line": f.line,
+                    "evidence": f.rule.evidence,
+                    **(
+                        {"baseline_status": "existing" if result.is_existing(f) else "new"}
+                        if result.baseline is not None
+                        else {}
+                    ),
+                }
                 for f in visible
             ],
         }
+        if result.baseline is not None:
+            new = len(result.new_findings)
+            data["baseline"] = {"new": new, "existing": len(result.findings) - new}
         return json.dumps(data, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
     if fmt == "sarif":
         rules = {f.rule.id: f.rule for f in visible}
@@ -100,7 +113,21 @@ def render(result: Result, fmt: str, version: str, *, verbose: bool = False) -> 
                                     "exitCode": result.exit_code,
                                 }
                             ],
-                            "results": [sarif_result(f) for f in visible],
+                            "results": [
+                                {
+                                    **sarif_result(f),
+                                    **(
+                                        {
+                                            "baselineState": "unchanged"
+                                            if result.is_existing(f)
+                                            else "new"
+                                        }
+                                        if result.baseline is not None
+                                        else {}
+                                    ),
+                                }
+                                for f in visible
+                            ],
                         }
                     ],
                 },
@@ -119,9 +146,15 @@ def render(result: Result, fmt: str, version: str, *, verbose: bool = False) -> 
     ]
     if not markdown:
         lines.append(f"Duration: {result.duration:.3f} s")
+    if result.baseline is not None:
+        new = len(result.new_findings)
+        lines.append(
+            f"Baseline: {new} new, {len(result.findings) - new} existing. "
+            "Only new findings count toward the exit threshold."
+        )
     if len(visible) < len(result.findings):
         lines.append(
-            f"Display filter shows {len(visible)} finding(s); exit threshold uses all findings."
+            f"Display filter shows {len(visible)} finding(s); it does not affect exit status."
         )
     if coverage.errors:
         lines.append(
@@ -140,6 +173,8 @@ def render(result: Result, fmt: str, version: str, *, verbose: bool = False) -> 
     for f in visible:
         path = quote(f.path, safe="/") if markdown else f.path
         label = f"{f.rule.severity.value} {f.rule.id}: {f.rule.title}"
+        if result.baseline is not None:
+            label += " [existing]" if result.is_existing(f) else " [new]"
         lines.extend(
             [
                 "",

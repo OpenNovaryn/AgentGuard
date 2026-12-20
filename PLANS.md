@@ -28,3 +28,8 @@ verified GitHub release. Publication to package registries is outside this plan.
   keep explicit controls for ignoring project policy on untrusted branches.
 - Keep validation and release separate. Require successful checks before tagging
   and again before publishing artifacts. Never force-push or replace a release.
+
+## 0.2.0 follow-up
+
+- Add a reviewed baseline workflow without executing target files or adding dependencies.
+- Verify the CLI across report formats, threshold and failure paths, and Windows packaging.

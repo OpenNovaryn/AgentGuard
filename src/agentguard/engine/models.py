@@ -69,6 +69,7 @@ class Finding:
     rule: Rule
     path: str
     line: int
+    fingerprint: str = field(default="", repr=False, compare=False)
 
 
 class AgentGuardError(Exception):

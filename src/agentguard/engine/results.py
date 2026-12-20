@@ -43,6 +43,15 @@ class Result:
     active: frozenset[str]
     settings: Settings = field(repr=False)
 
+    baseline: frozenset[str] | None = field(default=None, repr=False)
+
+    def is_existing(self, finding: Finding) -> bool:
+        return self.baseline is not None and finding.fingerprint in self.baseline
+
+    @property
+    def new_findings(self) -> tuple[Finding, ...]:
+        return tuple(f for f in self.findings if not self.is_existing(f))
+
     @property
     def visible(self) -> tuple[Finding, ...]:
         floor = self.settings.min_severity.rank
@@ -55,7 +64,7 @@ class Result:
         threshold = self.settings.fail_on
         return int(
             threshold is not None
-            and any(item.rule.severity.rank >= threshold.rank for item in self.findings)
+            and any(item.rule.severity.rank >= threshold.rank for item in self.new_findings)
         )
 
     @property

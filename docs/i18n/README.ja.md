@@ -44,6 +44,13 @@ Codex、Claude Code、Cursor、GitHub Copilot の指示ファイルと、一般�
 
 `agentguard init` でサンプルの `agentguard.toml` を作成できます。信頼していない変更を調べる場合は `--no-config` でプロジェクトのポリシーを無効にします。形式は端末用テキスト、JSON、SARIF、Markdown です。CI では `agentguard scan . --no-config --fail-on high` を実行できます。終了コードは、しきい値未満が 0、到達が 1、検査未完了またはエラーが 2 です。レポートの生成だけなら `--fail-on off` を指定します。
 
+**既存のプロジェクト:** レビュー済みのベースラインを使うと、新しい検出だけで CI を失敗させられます。ベースラインは検査対象の PR ではなく、信頼できるブランチや成果物から取得してください。[ベースラインのガイド](../configuration.md#reviewed-baselines)を参照してください。
+
+```sh
+agentguard scan . --no-config --fail-on off --save-baseline ../agentguard-baseline.json
+agentguard scan . --no-config --baseline ../agentguard-baseline.json --fail-on high
+```
+
 ## プライバシーと制約
 
 検査はオフラインで動作し、テレメトリを送信せず、対象のファイルも実行しません。レポートにソース行や認証情報の値は載りません。検出結果と検査範囲は人が確認してください。検出なしや高得点でも安全性は保証されません。エラー時は `agentguard doctor` とパスを確認し、`--verbose` を試してください。

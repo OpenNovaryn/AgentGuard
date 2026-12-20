@@ -44,6 +44,13 @@ Duration: 0.001 s
 
 运行 `agentguard init` 生成示例 `agentguard.toml`。扫描不可信的修改时，建议用 `--no-config` 忽略项目策略。支持终端、JSON、SARIF 和 Markdown。CI 可运行 `agentguard scan . --no-config --fail-on high`：退出码 0 表示未达到阈值，1 表示有告警达到阈值，2 表示扫描不完整或出错。仅生成报告时使用 `--fail-on off`。
 
+**现有项目：**使用经过审查的基线，让 CI 只因新增问题而失败。请从可信分支或构建产物获取基线，不要使用被扫描的 PR 所提供的基线。参见[基线指南](../configuration.md#reviewed-baselines)。
+
+```sh
+agentguard scan . --no-config --fail-on off --save-baseline ../agentguard-baseline.json
+agentguard scan . --no-config --baseline ../agentguard-baseline.json --fail-on high
+```
+
 ## 隐私与局限
 
 扫描离线运行，不收集遥测数据，也不执行被扫描的内容。报告不输出源文件行或密钥值。结果仅是启发式判断，请人工复核误报与扫描范围；无告警或高分不代表通过安全认证。出错时可运行 `agentguard doctor`、检查路径并加上 `--verbose`。

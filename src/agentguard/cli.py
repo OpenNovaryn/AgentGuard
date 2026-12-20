@@ -9,6 +9,7 @@ import typer
 
 from agentguard import __version__
 from agentguard.config import DEFAULT_POLICY, Settings, load, severity, threshold
+from agentguard.engine.baseline import load_baseline, save_baseline
 from agentguard.engine.models import AgentGuardError, Mode
 from agentguard.engine.runner import REGISTRY
 from agentguard.engine.runner import scan as run_scan
@@ -55,14 +56,27 @@ def _emit(
     *,
     quiet: bool = False,
     verbose: bool = False,
+    baseline: Path | None = None,
+    baseline_output: Path | None = None,
 ) -> None:
     if quiet and verbose:
         raise _error("Use either --quiet or --verbose.")
     try:
-        result = run_scan(path, mode=mode, settings=settings)
+        if baseline_output is not None and (baseline is not None or output is not None):
+            raise AgentGuardError("--save-baseline cannot be used with --baseline or --output.")
+        known = load_baseline(baseline) if baseline is not None else None
+        result = replace(run_scan(path, mode=mode, settings=settings), baseline=known)
+        if baseline_output is not None:
+            if result.coverage.errors:
+                raise AgentGuardError("Cannot save a baseline from an incomplete scan.")
+            if is_protected(Path(abspath(baseline_output))):
+                raise AgentGuardError("Choose a baseline output outside protected directories.")
+            save_baseline(baseline_output, (item.fingerprint for item in result.findings))
+            typer.echo("Saved baseline. Review it before use.", err=True)
         if quiet and settings.format == "terminal" and output is None:
             status = "Scan incomplete" if result.exit_code == 2 else "Scan complete"
-            typer.echo(f"{status}: {len(result.findings)} finding(s).", err=True)
+            detail = f" ({len(result.new_findings)} new)" if known is not None else ""
+            typer.echo(f"{status}: {len(result.findings)} finding(s){detail}.", err=True)
         else:
             body = render(result, settings.format, __version__, verbose=verbose)
             if output is not None:
@@ -106,6 +120,14 @@ def scan(
     color: Annotated[str | None, typer.Option("--color", help="auto, always or never.")] = None,
     quiet: Annotated[bool, typer.Option("--quiet", "-q")] = False,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
+    baseline: Annotated[
+        Path | None,
+        typer.Option("--baseline", help="Gate only new findings against a reviewed baseline."),
+    ] = None,
+    baseline_output: Annotated[
+        Path | None,
+        typer.Option("--save-baseline", help="Create a new snapshot without overwriting."),
+    ] = None,
 ) -> None:
     """Scan local project files without executing them."""
     try:
@@ -122,7 +144,16 @@ def scan(
         )
     except AgentGuardError as exc:
         raise _error(str(exc)) from None
-    _emit(path, Mode.SCAN, settings, output, quiet=quiet, verbose=verbose)
+    _emit(
+        path,
+        Mode.SCAN,
+        settings,
+        output,
+        quiet=quiet,
+        verbose=verbose,
+        baseline=baseline,
+        baseline_output=baseline_output,
+    )
 
 
 def _audit(

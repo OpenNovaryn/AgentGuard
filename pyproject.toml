@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "opennovaryn-agentguard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local-first security auditing for AI coding agents, MCP servers, skills, and developer workflows."
 readme = "README.md"
 requires-python = ">=3.11"

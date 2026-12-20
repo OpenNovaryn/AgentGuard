@@ -24,7 +24,7 @@ def invoke(*args: str):
 
 def test_help_version_and_catalog():
     assert invoke("--help").exit_code == 0
-    assert "0.1.0" in invoke("--version").output
+    assert "0.2.0" in invoke("--version").output
     assert "bundled rules" in invoke("doctor").output
     assert "AG-SEC-001" in invoke("rules", "list").output
     assert "remediation" in invoke("rules", "show", "ag-sec-001").output

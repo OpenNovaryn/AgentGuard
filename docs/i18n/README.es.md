@@ -44,6 +44,13 @@ Revisa las instrucciones de Codex, Claude Code, Cursor y GitHub Copilot, además
 
 Ejecuta `agentguard init` para crear un `agentguard.toml` de ejemplo. Usa `--no-config` para ignorar la política del proyecto cuando revises cambios no fiables. Formatos: terminal, JSON, SARIF y Markdown. En CI, ejecuta `agentguard scan . --no-config --fail-on high`: el código 0 indica que no se alcanzó el umbral, 1 indica que un hallazgo lo alcanzó y 2 indica que el análisis falló o quedó incompleto. Usa `--fail-on off` para generar solo el informe.
 
+**Proyectos existentes:** usa una línea base revisada para que CI falle solo por hallazgos nuevos. Usa una línea base de una rama o un artefacto de confianza, no del PR analizado. Consulta la [guía de línea base](../configuration.md#reviewed-baselines).
+
+```sh
+agentguard scan . --no-config --fail-on off --save-baseline ../agentguard-baseline.json
+agentguard scan . --no-config --baseline ../agentguard-baseline.json --fail-on high
+```
+
 ## Privacidad y límites
 
 El análisis funciona sin Internet ni telemetría y no ejecuta archivos analizados. El informe omite líneas del código fuente y valores de credenciales. Comprueba los falsos positivos y la cobertura; un resultado limpio o una puntuación alta no certifican la seguridad. Si falla, ejecuta `agentguard doctor`, comprueba la ruta y prueba `--verbose`.

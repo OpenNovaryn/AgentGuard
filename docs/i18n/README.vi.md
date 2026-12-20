@@ -44,6 +44,13 @@ Hỗ trợ tệp chỉ dẫn của Codex, Claude Code, Cursor và GitHub Copilot
 
 Chạy `agentguard init` để tạo `agentguard.toml` mẫu. Với mã chưa đáng tin, dùng `--no-config` để bỏ qua cấu hình từ repo. Có bốn định dạng: terminal, JSON, SARIF và Markdown. Trên CI, dùng `agentguard scan . --no-config --fail-on high`: mã thoát 0 là không có phát hiện đạt ngưỡng, 1 là có phát hiện đạt ngưỡng, 2 là lượt quét chưa hoàn tất hoặc lỗi. Dùng `--fail-on off` nếu chỉ cần báo cáo.
 
+**Dự án đang dùng:** tạo một mốc đã rà soát (baseline) để CI chỉ chặn phát hiện mới. Lấy mốc từ nhánh hoặc tệp tạo tác đáng tin cậy, không lấy từ PR đang quét. Xem [hướng dẫn baseline](../configuration.md#reviewed-baselines).
+
+```sh
+agentguard scan . --no-config --fail-on off --save-baseline ../agentguard-baseline.json
+agentguard scan . --no-config --baseline ../agentguard-baseline.json --fail-on high
+```
+
 ## Quyền riêng tư và giới hạn
 
 Bộ quét chạy ngoại tuyến, không gửi dữ liệu sử dụng và không thực thi nội dung được quét. Báo cáo không in nguyên văn dòng nguồn hoặc giá trị thông tin xác thực. Cần kiểm tra thủ công các cảnh báo và phạm vi quét; không có cảnh báo không đồng nghĩa dự án an toàn. Nếu gặp lỗi, chạy `agentguard doctor`, kiểm tra đường dẫn rồi thử `--verbose`.

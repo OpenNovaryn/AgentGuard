@@ -5,6 +5,7 @@ from pathlib import Path
 from time import perf_counter
 
 from agentguard.config import Settings, load
+from agentguard.engine.baseline import fingerprint
 from agentguard.engine.models import Finding, Match, Mode
 from agentguard.engine.results import Coverage, Result
 from agentguard.engine.walk import documents
@@ -53,7 +54,14 @@ def scan(
                 if len(findings) == policy.max_findings:
                     coverage.problem(safe_path, "finding_limit")
                     break
-                findings.append(Finding(catalog[match.rule_id], safe_path, match.line))
+                findings.append(
+                    Finding(
+                        catalog[match.rule_id],
+                        safe_path,
+                        match.line,
+                        fingerprint(match.rule_id, doc.path, match.line),
+                    )
+                )
         except InvalidData:
             coverage.problem(safe_path, "invalid_or_unsupported_structure")
         if coverage.errors["finding_limit"]:
